@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MY FITNESS TRACKER</string>
+    <string name="title_activity_main">MY FITNESS TRACKER</string>
+    <string name="package_name">com.myfitnesstracker.app</string>
+    <string name="custom_url_scheme">com.myfitnesstracker.app</string>
+</resources>
