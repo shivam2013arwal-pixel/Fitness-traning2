@@ -1,0 +1,56 @@
+name: Build Signed Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install dependencies & Build Web App
+        run: |
+          npm install
+          npm run build
+          npx cap sync android
+
+      - name: Generate Keystore if missing
+        run: |
+          if [ ! -f android/app/my-fitness-tracker-release.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore android/app/my-fitness-tracker-release.keystore \
+              -alias myfitnesstracker \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "MyFitness2026!" -keypass "MyFitness2026!" \
+              -dname "CN=My Fitness Tracker, OU=Mobile, O=MyFitnessTracker, L=Global, S=Global, C=IN"
+          fi
+
+      - name: Build Signed Release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-fitness-tracker-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          
